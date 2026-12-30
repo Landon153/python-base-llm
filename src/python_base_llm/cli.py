@@ -22,7 +22,9 @@ def parser() -> argparse.ArgumentParser:
 
     create = commands.add_parser("index", help="Build or replace the index from local source.")
     create.add_argument("root", type=Path)
-    create.add_argument("--github", metavar="OWNER/REPO", help="Link to lines at the indexed commit.")
+    create.add_argument(
+        "--github", metavar="OWNER/REPO", help="Link to lines at the indexed commit."
+    )
 
     lookup = commands.add_parser("search", help="Retrieve source excerpts without a model.")
     lookup.add_argument("question")
@@ -33,10 +35,14 @@ def parser() -> argparse.ArgumentParser:
     assistant.add_argument("question")
     assistant.add_argument("--model")
     assistant.add_argument("--top", type=int, default=6)
-    assistant.add_argument("--compare", action="store_true", help="Also ask the same model without context.")
+    assistant.add_argument(
+        "--compare", action="store_true", help="Also ask the same model without context."
+    )
     assistant.add_argument("--json", action="store_true")
 
-    bench = commands.add_parser("benchmark", help="Measure retrieval against questions with gold targets.")
+    bench = commands.add_parser(
+        "benchmark", help="Measure retrieval against questions with gold targets."
+    )
     bench.add_argument("questions", type=Path)
     bench.add_argument("--top", type=int, default=3)
     return cli

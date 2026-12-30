@@ -32,7 +32,10 @@ class Chunk:
 
 def git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=False,
+        ["git", "-C", str(root), *args],
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -59,7 +62,11 @@ def source_files(root: Path, commit: str | None) -> Iterator[tuple[str, bytes]]:
             try:
                 with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
                     for member in archive:
-                        if member.isfile() and member.size <= MAX_FILE_BYTES and eligible(Path(member.name)):
+                        if (
+                            member.isfile()
+                            and member.size <= MAX_FILE_BYTES
+                            and eligible(Path(member.name))
+                        ):
                             item = archive.extractfile(member)
                             if item is not None:
                                 with item:
@@ -78,8 +85,11 @@ def source_files(root: Path, commit: str | None) -> Iterator[tuple[str, bytes]]:
     for directory, folders, files in os.walk(root):
         parent = Path(directory)
         folders[:] = sorted(
-            name for name in folders
-            if not name.startswith(".") and name not in EXCLUDED and not (parent / name).is_symlink()
+            name
+            for name in folders
+            if not name.startswith(".")
+            and name not in EXCLUDED
+            and not (parent / name).is_symlink()
         )
         for name in sorted(files):
             path = parent / name

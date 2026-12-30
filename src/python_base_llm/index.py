@@ -32,7 +32,9 @@ class Hit:
 
 def query_terms(text: str) -> list[str]:
     words = (piece.casefold() for word in WORDS.findall(text) for piece in CAMEL_CASE.split(word))
-    return list(dict.fromkeys(word for word in words if len(word) > 1 and word not in STOP_WORDS))[:32]
+    return list(dict.fromkeys(word for word in words if len(word) > 1 and word not in STOP_WORDS))[
+        :32
+    ]
 
 
 def open_index(path: Path) -> sqlite3.Connection:
@@ -86,9 +88,12 @@ def build(root: Path, destination: Path, github: str | None = None) -> dict:
                     "INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?)",
                     (
                         (
-                            item.title, item.path,
+                            item.title,
+                            item.path,
                             " ".join(query_terms(f"{item.title} {item.path} {item.text}")),
-                            item.text, item.start, item.end,
+                            item.text,
+                            item.start,
+                            item.end,
                         )
                         for item in chunks
                     ),
@@ -121,8 +126,17 @@ def search(index: Path, question: str, limit: int = 6) -> list[Hit]:
 
 
 def source_url(
-    github: str | None, commit: str | None, path: str, start: int, end: int,
+    github: str | None,
+    commit: str | None,
+    path: str,
+    start: int,
+    end: int,
 ) -> str | None:
-    if github and commit and GITHUB_REPO.fullmatch(github) and re.fullmatch(r"[0-9a-f]{40}", commit):
+    if (
+        github
+        and commit
+        and GITHUB_REPO.fullmatch(github)
+        and re.fullmatch(r"[0-9a-f]{40}", commit)
+    ):
         return f"https://github.com/{github}/blob/{commit}/{quote(path, safe='/')}#L{start}-L{end}"
     return None

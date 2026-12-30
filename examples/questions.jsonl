@@ -1,0 +1,8 @@
+{"question":"How does the current owner renew the lease?","targets":["dispatch/lease.py#L11"]}
+{"question":"When can a second worker claim an expired lock?","targets":["dispatch/lease.py#L18"]}
+{"question":"Where is exponential backoff capped?","targets":["dispatch/retry.py#L9"]}
+{"question":"Are HTTP 429 failures eligible for another attempt?","targets":["dispatch/retry.py#L14"]}
+{"question":"What values are used to derive the idempotency key?","targets":["dispatch/receipt.py#L9"]}
+{"question":"Where should I inspect terminal delivery failures?","targets":["docs/operations.md#L5"]}
+{"question":"How do I replay a delivery without creating duplicate receipts?","targets":["docs/operations.md#L9"]}
+{"question":"Which setting caps the number of queued jobs accepted by a worker?","targets":["docs/operations.md#L14"]}

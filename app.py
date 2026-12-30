@@ -28,7 +28,9 @@ def display_source(hit: Hit) -> None:
 
 with st.form("query"):
     question = st.text_input("Question", placeholder="Where is the queue lease renewed?")
-    mode = st.radio("Mode", ["Search sources", "Ask Ollama", "Compare with no context"], horizontal=True)
+    mode = st.radio(
+        "Mode", ["Search sources", "Ask Ollama", "Compare with no context"], horizontal=True
+    )
     submitted = st.form_submit_button("Run", type="primary")
 
 if submitted and question.strip():
@@ -42,7 +44,9 @@ if submitted and question.strip():
                     display_source(hit)
             else:
                 result = ask(index, question, compare=mode == "Compare with no context")
-                grounded, baseline = st.columns(2) if result.baseline is not None else (st.container(), None)
+                grounded, baseline = (
+                    st.columns(2) if result.baseline is not None else (st.container(), None)
+                )
                 with grounded:
                     st.subheader("With repository context")
                     st.text(result.text)
