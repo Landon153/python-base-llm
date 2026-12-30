@@ -108,6 +108,10 @@ def search(index: Path, question: str, limit: int = 6) -> list[Hit]:
     if not 1 <= limit <= 30:
         raise ValueError("Choose a result limit between 1 and 30.")
     terms = query_terms(question)
+    identifier = question.strip().strip("`")
+    symbol = identifier if all(part.isidentifier() for part in identifier.split(".")) else ""
+    if symbol and symbol not in terms:
+        terms.insert(0, symbol)
     if not terms:
         return []
     match = " OR ".join(f'"{term}"' for term in terms)
@@ -115,9 +119,13 @@ def search(index: Path, question: str, limit: int = 6) -> list[Hit]:
         commit, github = connection.execute("SELECT commit_sha, github FROM metadata").fetchone()
         rows = connection.execute(
             """SELECT path, start, end, title, body
-               FROM chunks WHERE chunks MATCH ?
-               ORDER BY bm25(chunks, 7.0, 3.0, 2.5, 1.0), path, start LIMIT ?""",
-            (match, limit),
+               FROM chunks WHERE chunks MATCH :match
+               ORDER BY CASE
+                   WHEN title = :symbol THEN 0
+                   WHEN substr(title, -length(:symbol) - 1) = '.' || :symbol THEN 1
+                   ELSE 2
+               END, bm25(chunks, 7.0, 3.0, 2.5, 1.0), path, start LIMIT :limit""",
+            {"symbol": symbol, "match": match, "limit": limit},
         )
         return [
             Hit(Chunk(path, start, end, title, body), source_url(github, commit, path, start, end))

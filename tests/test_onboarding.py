@@ -78,6 +78,18 @@ def test_failed_rebuild_leaves_existing_index(tmp_path):
     assert search(index, "retry backoff") == hits
 
 
+def test_exact_python_identifier_ranks_first(tmp_path):
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    (tree / "source.py").write_text(
+        "def python_sections():\n    return 1\n\n"
+        "def markdown_sections():\n    return python_sections()\n"
+    )
+    index = tmp_path / "source.sqlite3"
+    build(tree, index)
+    assert search(index, "`python_sections`", 1)[0].chunk.title == "python_sections"
+
+
 def test_plain_directory_ignores_hidden_files_and_symlinks(tmp_path):
     tree = tmp_path / "tree"
     tree.mkdir()
